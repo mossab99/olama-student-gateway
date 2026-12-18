@@ -457,11 +457,11 @@ class Olama_Student_Gateway_Shortcode {
         return array();
     }
 
-    private function login_return_url() {
+    public function login_return_url() {
         $args = array();
         foreach (array('og_view', 'og_exam_section', 'exam_view', 'exam_id', 'og_student', 'student_uid', 'og_plan', 'og_video') as $key) {
             if (isset($_GET[$key]) && is_scalar($_GET[$key])) {
-                $args[$key] = sanitize_text_field(wp_unslash($_GET[$key]));
+                $args[$key] = rawurlencode(sanitize_text_field(wp_unslash($_GET[$key])));
             }
         }
         return add_query_arg($args, get_permalink() ?: home_url('/'));

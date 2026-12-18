@@ -2,7 +2,7 @@
 Contributors: olama
 Requires at least: 6.4
 Requires PHP: 7.4
-Stable tag: 0.9.2
+Stable tag: 0.9.22
 License: GPLv2 or later
 
 Family-first, read-only portal for information produced by OLAMA Core, OLAMA Users, OLAMA School and other OLAMA service plugins.
@@ -13,6 +13,8 @@ Family-first, read-only portal for information produced by OLAMA Core, OLAMA Use
 2. Activate OLAMA Student Gateway.
 3. Grant the gateway capabilities to the intended family role in OLAMA Users.
 4. Add `[olama_student_gateway]` to the portal page. The legacy `[olama_family_gateway]` shortcode is also supported.
+
+When Olama Login is live, guests visiting either gateway shortcode page sign in through the academy login and return to the requested portal view. The embedded form remains available when Olama Login is inactive, observing or in preview.
 
 == Security model ==
 
@@ -29,6 +31,9 @@ External plugins may register a provider on `olama_student_gateway_register_prov
 * `olama_student_gateway_messages_data`
 
 == Changelog ==
+
+= 0.9.22 =
+* Use the live academy sign-in screen for portal guests and preserve direct exam, student and video links.
 
 = 0.9.2 =
 * Moves the mobile gateway menu to the lower right so it stays clear of the school communications button.

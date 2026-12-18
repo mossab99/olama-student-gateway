@@ -3,7 +3,12 @@ require __DIR__ . '/late-styles-test.php';
 function get_permalink() { return 'https://school.test/family/'; }
 function home_url($path = '') { return 'https://school.test' . $path; }
 function sanitize_text_field($value) { return strip_tags((string) $value); }
-function add_query_arg($args, $url) { return $url . '?' . http_build_query($args); }
+// WordPress expects new argument values to be URL-encoded by the caller.
+function add_query_arg($args, $url) {
+    $pairs = array();
+    foreach ($args as $key => $value) $pairs[] = $key . '=' . $value;
+    return $url . '?' . implode('&', $pairs);
+}
 $_GET = array('og_view' => 'exams', 'og_exam_section' => 'direct', 'exam_view' => 'take', 'exam_id' => '703', 'og_student' => 'STU-123', 'redirect_to' => 'https://external.test/');
 $method = new ReflectionMethod($shortcode, 'login_return_url');
 $url = $method->invoke($shortcode);
@@ -16,6 +21,11 @@ echo "Gateway exam login return passed.\n";
 $_GET = array('og_view' => 'video_library', 'og_plan' => '42', 'og_video' => 'v2-9', 'video_url' => 'https://external.test/');
 parse_str(parse_url($method->invoke($shortcode), PHP_URL_QUERY), $args);
 assert_true($args === array('og_view' => 'video_library', 'og_plan' => '42', 'og_video' => 'v2-9'), 'Login must preserve only the weekly plan and video identifiers.');
+
+$_GET = array('og_view' => 'exams&redirect_to=https://external.test/', 'exam_id' => array('703'));
+parse_str(parse_url($shortcode->login_return_url(), PHP_URL_QUERY), $args);
+assert_true(!isset($args['redirect_to']) && !isset($args['exam_id']), 'Portal parameters cannot inject additional query keys.');
+$_GET = array('og_view' => 'video_library', 'og_plan' => '42', 'og_video' => 'v2-9');
 
 class WP_User {}
 function wp_verify_nonce($nonce, $action) { return hash_equals(hash('sha256', $action), $nonce); }

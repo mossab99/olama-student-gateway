@@ -24,7 +24,7 @@ final class Olama_Student_Gateway_Plugin {
         add_action('admin_menu', array('Olama_Student_Gateway_Service_Settings', 'register_admin_menu'));
         add_action('admin_post_olama_student_gateway_save_services', array('Olama_Student_Gateway_Service_Settings', 'save'));
         add_action('wp_enqueue_scripts', array($this, 'maybe_enqueue_assets'));
-        add_action('template_redirect', array($this, 'protect_portal_response'));
+        add_action('template_redirect', array($this, 'protect_portal_response'), 1);
         add_filter('wp_robots', array($this, 'portal_robots'));
         add_filter('members_post_error_message', array($this, 'replace_members_denial_with_gateway'), 29);
     }
@@ -147,6 +147,21 @@ final class Olama_Student_Gateway_Plugin {
         }
         nocache_headers();
         header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0', true);
+
+        // Use the same WordPress sign-in flow as the main academy entry point.
+        // Leave authenticated requests and non-navigation endpoints to the gateway.
+        if (!is_user_logged_in() && in_array($_SERVER['REQUEST_METHOD'] ?? '', array('GET', 'HEAD'), true)
+            && !is_feed() && !is_embed() && !is_preview() && !wp_doing_ajax() && !wp_is_json_request()
+            && function_exists('Olama\\Login\\live') && \Olama\Login\live()
+            && !(defined('OLAMA_LOGIN_NATIVE') && OLAMA_LOGIN_NATIVE)
+            && $this->shortcode) {
+            $destination = $this->shortcode->login_return_url();
+            $login = wp_login_url($destination);
+            if (wp_parse_url($login, PHP_URL_PATH) !== wp_parse_url($destination, PHP_URL_PATH)
+                && wp_safe_redirect($login, 302, 'Olama Student Gateway')) {
+                exit;
+            }
+        }
     }
 
     public function portal_robots($robots) {
